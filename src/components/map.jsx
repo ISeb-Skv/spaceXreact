@@ -1,52 +1,78 @@
-import * as d3 from "d3";
-import * as Geo from "../geo.json";
-import {useRef, useEffect} from "react";
+import React, { useMemo } from 'react';
+import * as d3 from 'd3';
+import worldGeo from '../geo.json';
 
-function Map(props){
-    const width = 1000;
-    const height = 600;
-    const margin = {
-        top: 20,
-        right: 20,
-        bottom: 20,
-        left: 100
-    };
-    const containerRef = useRef(null);
-    useEffect(()=> { const svg = d3.select(containerRef.current).append("svg");
-        svg.selectAll("*").remove();
-        svg.attr("width", width + margin.left + margin.right)
-            .attr("height", height + margin.top + margin.bottom )
-            .append("g")
-            .attr("transform", `translate(${margin.left},${margin.top})`)
+function Map({ launchpads, hoveredLaunchpadId }) {
+  const width = 900;
+  const height = 550;
 
-        const projection = d3.geoMercator()
-            .scale(70)
-            .center([0, 20])
-            .translate([width/2 - margin.left, height/2 - margin.top]);
-        const g = svg.append("g");
+  // 1. Создаём проекцию (вычисляем один раз при монтировании)
+  const projection = useMemo(() => {
+    return d3.geoMercator()
+      .fitSize([width, height], worldGeo);
+  }, [width, height]);
 
-        g.selectAll("path")
-            .data(Geo.features)
-            .enter()
-            .append("path")
-            .attr("class", "topo")
-            .attr("d", d3.geoPath().projection(projection))
-            .style("opacity", .7)
-        const zoom = d3.zoom()
-            .scaleExtent([1, 8])
-            .on('zoom', function(event) {
-                g.selectAll('path')
-                    .attr('transform', event.transform);
-            });
+  // 2. Генератор путей для стран
+  const pathGenerator = useMemo(() => {
+    return d3.geoPath().projection(projection);
+  }, [projection]);
 
-        svg.call(zoom); }, []);
+  // 3. Функция перевода координат площадки в пиксели
+  const getCoordinates = (pad) => {
+    return projection([pad.longitude, pad.latitude]);
+  };
 
+  // 4. Фильтруем Антарктиду (по желанию, как в прошлом задании)
+  const mapFeatures = useMemo(() => {
+    return worldGeo.features.filter(f => f.id !== 'ATA');
+  }, []);
 
+  return (
+    <div id="map">
+      <svg 
+        viewBox={`0 0 ${width} ${height}`} 
+        width="100%" 
+        height="auto"
+        style={{ display: 'block' }}
+      >
+        {/* Отрисовка стран */}
+        <g className="countries">
+          {mapFeatures.map((feature) => (
+            <path
+              key={feature.id}
+              d={pathGenerator(feature)}
+              fill="#e3e3e3"
+              stroke="#ffffff"
+              strokeWidth={0.5}
+            />
+          ))}
+        </g>
 
-    return(
-        <div className="mapContainer map" ref={containerRef}>
-        </div>
-    )
+        {/* Отрисовка стартовых площадок */}
+        <g className="launchpads">
+          {launchpads.map((pad) => {
+            const [cx, cy] = getCoordinates(pad);
+            const isHovered = pad.id === hoveredLaunchpadId;
+
+            return (
+              <circle
+                key={pad.id}
+                cx={cx}
+                cy={cy}
+                r={isHovered ? 10 : 5} // Увеличиваем радиус при наведении
+                fill={isHovered ? '#f4a261' : '#e63946'} // Меняем цвет
+                stroke="#ffffff"
+                strokeWidth={isHovered ? 3 : 1.5}
+                style={{ transition: 'all 0.2s ease' }}
+              >
+                <title>{pad.full_name || pad.name}</title>
+              </circle>
+            );
+          })}
+        </g>
+      </svg>
+    </div>
+  );
 }
 
-export {Map}
+export { Map };
