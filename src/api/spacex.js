@@ -1,30 +1,17 @@
-class SpaceX{
+import launchpadsData from '../data/launchpads.json';
+import launchesData from '../data/launches.json';
 
-    constructor(baseUrl = "https://api.spacexdata.com/v4/") {
-        this.baseUrl = baseUrl;
+class SpaceX {
+    async launches() {
+        return new Promise(resolve => setTimeout(() => resolve(launchesData), 300));
     }
-
-    launches(){
-        return fetch(`${this.baseUrl}launches`)
-            .then(response=>response.json());
+    async launchpads() {
+        return new Promise(resolve => setTimeout(() => resolve(launchpadsData), 300));
     }
-
-    launchpads(){
-        return fetch(`${this.baseUrl}launchpads`)
-            .then(response=>response.json());
-    }
-
-    launchpad(id){
-        return fetch(`${this.baseUrl}launchpads/${id}`)
-            .then(response=>response.json());
-    }
-
-    starlinks(){
-        return fetch(`${this.baseUrl}starlink`)
-            .then(response=>response.json());
+    async launchpad(id) {
+        const pad = launchpadsData.find(p => p.id === id);
+        return Promise.resolve(pad);
     }
 }
 
-export {SpaceX}
-
-
+export { SpaceX };
