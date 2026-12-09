@@ -4,14 +4,26 @@
 
 .aside {
     flex-grow: 0.3;
+    padding: 10px;
 }
 
 .content {
     flex-grow: 0.7;
 }
-#listContainer{
+
+#listContainer {
     height: 300px;
-    overflow: hidden;
-    overflow-y: scroll;
-    border: black 1px solid;
+    overflow-y: auto;
+    border: 1px solid black;
+}
+
+#map {
+    width: 100%;
+    min-height: 550px;
+}
+
+#map svg {
+    width: 100%;
+    height: auto;
+    display: block;
 }
