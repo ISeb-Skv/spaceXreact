@@ -1,19 +1,21 @@
-function LaunchList(props) {
+import React from 'react';
 
-    return (
-        <aside className="aside" id="launchesContainer">
-            <h3>Launches</h3>
-            <div id="listContainer">
-
-
-                <ul>
-                    {props.launches.map(launch => {
-                        return <li key={launch.id}>{launch.name}</li>
-                    })}
-                </ul>
-            </div>
-        </aside>
-    )
+function LaunchList({ launches, onHoverLaunchpad }) {
+  return (
+    <div id="listContainer">
+      {launches.map((launch) => (
+        <div
+          key={launch.id}
+          className="launch-item"
+          style={{ padding: '6px 10px', borderBottom: '1px solid #eee', cursor: 'pointer' }}
+          onMouseEnter={() => onHoverLaunchpad(launch.launchpad)}
+          onMouseLeave={() => onHoverLaunchpad(null)}
+        >
+          {launch.name}
+        </div>
+      ))}
+    </div>
+  );
 }
 
-export {LaunchList}
+export { LaunchList };
